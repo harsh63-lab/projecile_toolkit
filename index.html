@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Projectile Lab</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;700&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="header-top">
+      <div class="brand">
+        <img src="aissms-logo.jpg" alt="AISSMS College of Engineering Logo" class="header-logo">
+        <h1>Projectile Lab</h1>
+      </div>
+      <nav class="tabs" role="tablist" aria-label="Page sections">
+        <button type="button" class="tab-btn active" role="tab" aria-selected="true" data-tab="sim-tab">Simulator</button>
+        <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="team-tab">Team Members</button>
+        <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="ref-tab">References</button>
+      </nav>
+    </div>
+    <p class="sub">Engineering Mechanics, kinematics of a particle. Set the launch, compare the textbook parabola with a run that includes air drag, and read the worked solution below the drawing.</p>
+  </header>
+
+  <div id="sim-tab" class="tab-pane active" role="tabpanel">
+    <div class="layout">
+      <aside class="panel" aria-label="Inputs">
+        <h2>Launch</h2>
+        <div class="presets" role="group" aria-label="Example problems">
+          <button type="button" data-p="football">Football kick</button>
+          <button type="button" data-p="cliff">Cliff throw</button>
+          <button type="button" data-p="moon">Moon shot</button>
+          <button type="button" data-p="cricket">Cricket six</button>
+        </div>
+        <div class="field"><label for="v0">Speed v₀ <output id="o_v0"></output></label><input id="v0" type="range" min="1" max="100" step="0.5" value="30"></div>
+        <div class="field"><label for="ang">Angle θ <output id="o_ang"></output></label><input id="ang" type="range" min="0" max="90" step="0.5" value="45"></div>
+        <div class="row2">
+          <div class="field"><label for="h0">Height h₀ (m)</label><input id="h0" type="number" min="0" step="0.5" value="0"></div>
+          <div class="field"><label for="g">Gravity g (m/s²)</label><input id="g" type="number" min="0.1" step="0.01" value="9.81"></div>
+        </div>
+        <label class="toggle"><input id="drag" type="checkbox"> Include air drag</label>
+        <div id="dragFields" hidden>
+          <div class="row2">
+            <div class="field"><label for="m">Mass (kg)</label><input id="m" type="number" min="0.001" step="0.01" value="0.43"></div>
+            <div class="field"><label for="dia">Diameter (cm)</label><input id="dia" type="number" min="0.1" step="0.1" value="22"></div>
+            <div class="field"><label for="cd">Drag coeff. C<sub>d</sub></label><input id="cd" type="number" min="0.01" step="0.01" value="0.25"></div>
+            <div class="field"><label for="rho">Air density (kg/m³)</label><input id="rho" type="number" min="0" step="0.01" value="1.225"></div>
+          </div>
+          <p class="note" style="margin-top:0">Quadratic drag, a = −k|v|v with k = ½ρC<sub>d</sub>A / m, integrated with RK4.</p>
+        </div>
+      </aside>
+
+      <div class="stack">
+        <section class="panel" aria-label="Trajectory">
+          <div class="board-head">
+            <h2 style="margin:0">Trajectory</h2>
+            <div class="legend"><span><i class="ideal"></i>Ideal (no drag)</span><span id="legDrag"><i class="drag"></i>With drag</span></div>
+          </div>
+          <canvas id="cv" role="img" aria-label="Projectile trajectory plot"></canvas>
+          <div class="controls">
+            <button type="button" id="play" class="primary">Play</button>
+            <input id="scrub" type="range" min="0" max="1000" value="0" aria-label="Time scrubber">
+            <span class="clock" id="clock">t = 0.00 s</span>
+          </div>
+        </section>
+
+        <section class="panel" aria-label="Results">
+          <h2>Results</h2>
+          <div class="tablewrap">
+            <table>
+              <thead><tr><th>Quantity</th><th class="num">Ideal</th><th class="num" id="thDrag">With drag</th></tr></thead>
+              <tbody id="res"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="panel work" aria-label="Worked solution">
+          <h2>Worked solution (ideal case)</h2>
+          <ol id="steps"></ol>
+        </section>
+
+        <section class="panel" aria-label="Formulas">
+          <h2>Equations used</h2>
+          <div class="formulas">
+            <div><b>Components</b><span>vₓ = v₀cosθ, v_y = v₀sinθ</span></div>
+            <div><b>Position</b><span>x = vₓt, y = h₀ + v_y t − ½gt²</span></div>
+            <div><b>Time of flight</b><span>T = (v_y + √(v_y² + 2gh₀)) / g</span></div>
+            <div><b>Range</b><span>R = vₓT</span></div>
+            <div><b>Maximum height</b><span>H = h₀ + v_y² / 2g</span></div>
+            <div><b>Impact speed</b><span>v = √(vₓ² + (v_y − gT)²)</span></div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <div id="team-tab" class="tab-pane" role="tabpanel" hidden>
+    <section class="panel" aria-label="Project Team Members">
+      <h2>Project Team Members</h2>
+      <p class="note" style="margin: 0 0 14px;">First Year B.Tech — Electronics Engineering (VLSI Design &amp; Technology), AISSMS College of Engineering, Pune</p>
+      <div class="tablewrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Sr. No.</th>
+              <th>Roll No.</th>
+              <th>Name of Student</th>
+              <th>Assigned Task in Simulation</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="num" style="text-align:left;">1</td>
+              <td><code>26VL016</code></td>
+              <td><strong>Chinmay Lohokare</strong></td>
+              <td>Derived analytical kinematics equations and verified ideal parabolic trajectory calculations.</td>
+            </tr>
+            <tr>
+              <td class="num" style="text-align:left;">2</td>
+              <td><code>26VL017</code></td>
+              <td><strong>Disha Powar</strong></td>
+              <td>Designed the responsive UI layout, input sliders, preset problem buttons, and light/dark theme styling.</td>
+            </tr>
+            <tr>
+              <td class="num" style="text-align:left;">3</td>
+              <td><code>26VL018</code></td>
+              <td><strong>Divya Patil</strong></td>
+              <td>Developed the dynamic step-by-step worked solution generator and comparative results table.</td>
+            </tr>
+            <tr>
+              <td class="num" style="text-align:left;">4</td>
+              <td><code>26VL019</code></td>
+              <td><strong>Harsh Pimpalapure</strong></td>
+              <td>Implemented the RK4 quadratic air-drag numerical solver, HTML5 Canvas animation engine, and multi-language CLI solvers (C, Python, Java).</td>
+            </tr>
+            <tr>
+              <td class="num" style="text-align:left;">5</td>
+              <td><code>26VL020</code></td>
+              <td><strong>Kavya Khopkar</strong></td>
+              <td>Validated real-world aerodynamic drag coefficients (football, cricket ball, cliff, and lunar presets) and compiled technical documentation.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <div id="ref-tab" class="tab-pane" role="tabpanel" hidden>
+    <section class="panel" aria-label="References and Sources">
+      <h2>References &amp; Technical Sources</h2>
+      <ul class="ref-list">
+        <li>
+          <strong>Engineering Mechanics: Dynamics (14th Edition)</strong> — R. C. Hibbeler, Pearson.
+          <p class="note">Used for 2D particle kinematics equations, rectangular coordinate resolution (vₓ, v_y), time of flight, maximum height, and range derivations.</p>
+        </li>
+        <li>
+          <strong>Vector Mechanics for Engineers: Dynamics (12th Edition)</strong> — Ferdinand P. Beer, E. Russell Johnston Jr., &amp; Phillip J. Cornwell, McGraw-Hill.
+          <p class="note">Referenced for projectile motion analysis under constant gravitational acceleration and elevated launch conditions (h₀ &gt; 0).</p>
+        </li>
+        <li>
+          <strong>Numerical Recipes: The Art of Scientific Computing</strong> — William H. Press et al., Cambridge University Press.
+          <p class="note">Referenced for the 4th-order Runge-Kutta (RK4) numerical integration scheme used to solve coupled non-linear differential equations with quadratic air resistance.</p>
+        </li>
+        <li>
+          <strong>NASA Glenn Research Center — Beginner's Guide to Aerodynamics</strong> (<a href="https://www.grc.nasa.gov/www/k-12/airplane/drag1.html" target="_blank" rel="noopener">grc.nasa.gov</a>).
+          <p class="note">Used for the quadratic aerodynamic drag equation F_d = ½ρv²C_d A, standard sea-level air density (ρ = 1.225 kg/m³), and spherical drag coefficients.</p>
+        </li>
+        <li>
+          <strong>MDN Web Docs — HTML5 Canvas API</strong> (<a href="https://developer.mozilla.org/en-US/docs/Web/API/Canvas_API" target="_blank" rel="noopener">developer.mozilla.org</a>).
+          <p class="note">Referenced for high-DPI canvas scaling, coordinate transforms, and <code>requestAnimationFrame</code> trajectory playback.</p>
+        </li>
+      </ul>
+    </section>
+  </div>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
